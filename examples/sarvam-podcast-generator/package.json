@@ -59,6 +59,10 @@
     "@grpc/grpc-js": "1.13.6",
     "gcp-metadata": {
       "gaxios": "7.1.4"
-    }
+    },
+    "inngest": {
+      "zod": "4.6.6"
+    },
+    "@effect/platform": "0.97.1"
   }
 }
