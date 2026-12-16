@@ -1,7 +1,7 @@
 export interface Job {
   id: string;
   status: 'pending' | 'processing' | 'completed' | 'failed';
-  result?: any;
+  result?: unknown;
   error?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -28,7 +28,7 @@ export async function createJob(id: string): Promise<Job> {
 export async function updateJobStatus(
   id: string,
   status: Job['status'],
-  result?: any,
+  result?: unknown,
   error?: string
 ): Promise<void> {
   const job = jobs.get(id);
