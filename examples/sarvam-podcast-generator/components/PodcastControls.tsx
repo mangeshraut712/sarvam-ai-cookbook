@@ -136,7 +136,6 @@ export function PodcastControls({ audioSegments, transcript }: PodcastControlsPr
           // Wait for audio to load with proper sequencing
           await new Promise<void>((resolve, reject) => {
             let resolved = false;
-            let timeoutId: NodeJS.Timeout;
             
             const cleanup = () => {
               if (resolved) return;
@@ -174,7 +173,7 @@ export function PodcastControls({ audioSegments, transcript }: PodcastControlsPr
               }
             };
             
-            const handleError = (e: any) => {
+            const handleError = () => {
               // Create a fallback segment but still mark as loaded for playback
               // We'll handle the actual loading during playback if needed
               const fallbackSegment = {
@@ -202,9 +201,9 @@ export function PodcastControls({ audioSegments, transcript }: PodcastControlsPr
             audioElement.addEventListener('error', handleError);
             
             const timeoutDuration = i === 0 ? 30000 : (i === 1 ? 25000 : 20000);
-            timeoutId = setTimeout(() => {
+            const timeoutId = setTimeout(() => {
               if (!resolved) {
-                handleError(new Error('Timeout'));
+                handleError();
               }
             }, timeoutDuration);
             
@@ -312,7 +311,7 @@ export function PodcastControls({ audioSegments, transcript }: PodcastControlsPr
         return;
       }
 
-      let audioToPlay = segment.audioElement;
+      const audioToPlay = segment.audioElement;
       
       try {
         audioToPlay.pause();
@@ -349,7 +348,7 @@ export function PodcastControls({ audioSegments, transcript }: PodcastControlsPr
               resolve();
             };
             
-            const handleError = (e: any) => {
+            const handleError = (e: Event) => {
               clearTimeout(timeoutId);
               audioToPlay.removeEventListener('canplay', handleCanPlay);
               audioToPlay.removeEventListener('loadeddata', handleCanPlay);
@@ -463,7 +462,7 @@ export function PodcastControls({ audioSegments, transcript }: PodcastControlsPr
           }
         };
 
-        const handlePlayError = (e: any) => {
+        const handlePlayError = (e: Event) => {
           if (currentAudio) {
             currentAudio.removeEventListener('ended', handleEnded);
             currentAudio.removeEventListener('error', handlePlayError);
