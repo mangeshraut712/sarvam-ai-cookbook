@@ -22,6 +22,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { isUploadThingUrl } from '@/lib/audio-url';
 
 interface AudioSegment {
   speaker: 'host' | 'guest';
@@ -71,7 +72,7 @@ export function PodcastControls({ audioSegments, transcript }: PodcastControlsPr
         
         const segmentsToProcess = await Promise.all(
           validSegments.map(async (segment, index) => {
-            if (segment.audioUrl.includes('uploadthing.com') || segment.audioUrl.includes('utfs.io')) {
+            if (isUploadThingUrl(segment.audioUrl)) {
               let retryCount = 0;
               const maxRetries = index === 0 ? 5 : 3;
               
@@ -666,7 +667,7 @@ export function PodcastControls({ audioSegments, transcript }: PodcastControlsPr
       }
       
       // If it's still an UploadThing URL, fetch the actual data URL
-      if (audioUrl.includes('uploadthing.com') || audioUrl.includes('utfs.io')) {
+      if (isUploadThingUrl(audioUrl)) {
         try {
           const response = await fetch(audioUrl);
           if (response.ok) {
